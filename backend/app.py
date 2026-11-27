@@ -4,7 +4,7 @@ import torch.nn as nn
 
 from itertools import product
 from rdkit import Chem, RDLogger
-from rdkit.Chem import AllChem
+from rdkit.Chem import AllChem, Descriptors, rdMolDescriptors
 
 RDLogger.DisableLog("rdApp.*")
 import os
@@ -165,6 +165,109 @@ def extract_features(smiles, sequence):
         raise ValueError("Unexpected feature vector size.")
 
     return features
+
+def identify_protein(sequence):
+
+    try:
+        with open(SEQUENCE_FILE, "r", encoding="utf-8") as f:
+            database = json.load(f)
+
+        query = "".join(sequence.upper().split())
+
+        matches = []
+
+        # -----------------------------------------
+        # STAGE 1: COMPLETE SEQUENCE MATCHING
+        # -----------------------------------------
+
+        for protein in database.values():
+
+            target = "".join(
+                protein["sequence"].upper().split()
+            )
+
+            if query == target:
+                return {
+                    "identified": True,
+                    "gene": protein["gene"],
+                    "protein_name": protein["protein_name"],
+                    "accession": protein["accession"],
+                    "length": protein["length"],
+                    "organism": protein.get("organism", "Homo sapiens"),
+                    "identification_method": "Exact sequence match",
+                    "sequence_type": "Complete protein",
+                    "identity_percentage": 100.0,
+                    "query_coverage": 100.0
+                }
+
+        # -----------------------------------------
+        # STAGE 2: FRAGMENT MATCHING
+        # -----------------------------------------
+
+        for protein in database.values():
+
+            target = "".join(
+                protein["sequence"].upper().split()
+            )
+
+            if len(query) >= 5 and query in target:
+
+                matches.append({
+                    "gene": protein["gene"],
+                    "protein_name": protein["protein_name"],
+                    "accession": protein["accession"],
+                    "length": protein["length"],
+                    "organism": protein.get("organism", "Homo sapiens")
+                })
+
+        # -----------------------------------------
+        # STAGE 3: IDENTIFY MATCH
+        # -----------------------------------------
+
+        if len(matches) == 1:
+
+            protein = matches[0]
+
+            return {
+                "identified": True,
+                "gene": protein["gene"],
+                "protein_name": protein["protein_name"],
+                "accession": protein["accession"],
+                "length": protein["length"],
+                "organism": protein.get("organism", "Homo sapiens"),
+                "reviewed": protein.get("reviewed", False),
+                "identification_method": "Exact sequence match"
+            }
+
+        if len(matches) > 1:
+
+            return {
+                "identified": False,
+                "gene": None,
+                "protein_name": None,
+                "accession": None,
+                "length": len(query),
+                "organism": None,
+                "identification_method": "Ambiguous fragment match",
+                "message": "Sequence fragment matches multiple proteins. Protein identity cannot be confirmed."
+            }
+        return {
+            "identified": False,
+            "gene": None,
+            "protein_name": None,
+            "accession": None,
+            "length": len(query),
+            "organism": None,
+            "identification_method": "No exact sequence match",
+            "message": "Protein not found in the local database."
+                }
+
+    except (FileNotFoundError, json.JSONDecodeError, KeyError) as e:
+
+        print("PROTEIN IDENTIFICATION ERROR:", str(e))
+
+        return None
+
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -203,7 +306,9 @@ def get_protein_sequence(gene):
         "protein_name": protein["protein_name"],
         "accession": protein["accession"],
         "sequence": protein["sequence"],
-        "length": protein["length"]
+        "length": protein["length"],
+        "organism": protein.get("organism", "Homo sapiens"),
+        "reviewed": protein.get("reviewed", False)
     })
 
 @app.route("/api/ask-ivdd", methods=["POST"])
@@ -267,7 +372,9 @@ YOUR AREA OF SPECIALIZATION:
 - Molecular docking and binding affinity
 - Protein-ligand interactions
 - ADMET properties
-
+- Deep learning-based protein-ligand activity prediction
+- Protein-protein interaction network analysis
+- GO and KEGG pathway enrichment interpretation
 
 PROJECT DOCKING DATA (inside AVAILABLE PROJECT CONTEXT):
 
@@ -297,6 +404,50 @@ as given and do not recompute or round it differently.
 - compounds: formula, molecular weight and ADMET / drug-likeness values.
 - compounds_admet: ADMET / drug-likeness values for every compound.
 - protein_target_catalogue (if present): gene, PDB ID, category, role in IVDD.
+
+"model_prediction" contains the latest prediction from
+the project's deep learning model.
+
+It includes:
+- Predicted pActivity on the pChEMBL scale.
+- Compound name and SMILES.
+- Target protein and gene.
+- Model used.
+- Prediction type.
+- Sequence length.
+
+Interpret pActivity as a model-predicted activity value.
+Do not confuse it with AutoDock Vina binding affinity.
+A higher predicted pActivity generally indicates greater
+predicted potency on the pChEMBL scale.
+
+If model_prediction is unavailable, state that no model
+prediction has been recorded.
+
+"network_analysis" contains:
+- STRING protein association network.
+- Network statistics.
+- Selected target gene.
+- Target degree and MCC.
+- Interacting neighbouring genes.
+- Top hub genes.
+- STRING interaction confidence scores.
+
+Use degree and MCC to explain the target's position
+and importance in the network.
+
+Do not interpret a high MCC or degree as proof of
+stronger compound binding.
+
+"pathway_context" contains:
+- GO biological processes.
+- KEGG pathways.
+- Additional reference pathways.
+- Enrichment methodology and FDR information.
+
+These are published reference-study results.
+Do not claim that a compound activates or inhibits
+a pathway based only on its presence in this dataset.
 
 How to answer:
 
@@ -368,9 +519,21 @@ SCIENTIFIC GUIDELINES:
 7. Do not claim that nutraceuticals cure or clinically treat IVDD
    based solely on computational findings.
 8. Do not present hypotheses as established scientific facts.
-9. Do not mention network analysis or hub genes unless the user asks.
-10. Do not repeat the user's question or provide generic
-    introductory statements before answering.
+9. Use model prediction, docking, network analysis and
+   pathway context together whenever relevant to the question.
+10. Explain the selected target's biological and network
+    importance using its actual degree, MCC and neighbours.
+11. Connect relevant GO and KEGG pathways to IVDD
+    mechanisms, distinguishing reference findings from
+    newly generated results.
+12. Distinguish pActivity predictions from Vina docking
+    scores. Never compare them as equivalent measurements.
+13. Do not claim that network connectivity proves
+    stronger ligand binding.
+14. Do not claim that a compound activates or inhibits
+    a pathway solely from reference enrichment data.
+15. Clearly distinguish computational predictions,
+    database associations and published experimental findings.
 
 FINAL FORMAT CHECK: do not output any table, any LaTeX, and no dollar signs.
 Explain ADMET in words and numbers only.
@@ -445,13 +608,44 @@ def predict_activity():
 
         predicted_activity = float(prediction.item())
 
+        # -----------------------------------------
+        # COMPOUND CHEMICAL IDENTIFICATION
+        # -----------------------------------------
+
+        mol = Chem.MolFromSmiles(smiles)
+
+        if mol is None:
+            raise ValueError("Invalid compound SMILES.")
+
+        compound_identity = {
+            "formula": rdMolDescriptors.CalcMolFormula(mol),
+            "molecular_weight": round(Descriptors.MolWt(mol), 2),
+            "canonical_smiles": Chem.MolToSmiles(mol)
+        }
+
+        # -----------------------------------------
+        # PROTEIN IDENTIFICATION
+        # -----------------------------------------
+
+        protein_identity = identify_protein(sequence)
+
+        # -----------------------------------------
+        # API RESPONSE
+        # -----------------------------------------
+
         return jsonify({
             "success": True,
-            "predicted_pActivity": round(predicted_activity, 4),
-            "model_used": "arm2_full_finetuned",
-            "prediction_type": "pActivity (pChEMBL scale)"
-        })
 
+            "predicted_pActivity": round(predicted_activity, 4),
+
+            "model_used": "arm2_full_finetuned",
+
+            "prediction_type": "pActivity (pChEMBL scale)",
+
+            "compound_identity": compound_identity,
+
+            "protein_identity": protein_identity
+        })
     except ValueError as e:
 
         return jsonify({

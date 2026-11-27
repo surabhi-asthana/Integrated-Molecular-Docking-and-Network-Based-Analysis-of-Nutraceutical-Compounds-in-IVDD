@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import "./Docking.css";
 import CompoundSelector from "../components/CompoundSelector";
 import ProteinSelector from "../components/ProteinSelector";
 import DockingViewer from "../components/DockingViewer";
@@ -91,27 +92,58 @@ const entry = results
         </button>
       </div>
 
+      
       {results && (
-        <div className="docking-card" style={{ marginTop: "24px" }}>
-          <h2>Docking Results:</h2>
-          <h3>
-            {compoundName} &amp; {proteinName}
-          </h3>
+        <div className="docking-result-card">
+
+          <div className="docking-result-heading">
+            <h2>Docking Result</h2>
+            <p>Predicted compound-protein docking analysis</p>
+          </div>
 
           {affinities === null ? (
-            <p>Loading…</p>
+            <p>Loading docking results...</p>
           ) : !entry ? (
             <p>Docking results not available yet for this pair.</p>
           ) : (
             <>
-              <p>
-                <strong>Binding Affinity:</strong> {entry.score.toFixed(1)} kcal/mol
-              </p>
-              <DockingViewer protein={results.protein} compound={results.compound} />
+              <div className="docking-result-details">
+
+                <div className="docking-detail-box">
+                  <span>COMPOUND</span>
+                  <h3>{compoundName}</h3>
+                </div>
+
+                <div className="docking-detail-box">
+                  <span>TARGET PROTEIN</span>
+                  <h3>{proteinName}</h3>
+                </div>
+
+              </div>
+
+              <div className="docking-score-box">
+                <span>VINA DOCKING SCORE</span>
+                <h1>{Number(entry.score).toFixed(1)}</h1>
+                <p>
+                  kcal/mol · More negative scores indicate more favorable
+                  predicted docking
+                </p>
+              </div>
+
+              <div className="docking-visualization-box">
+                <h3>3D Docking Visualization</h3>
+
+                <DockingViewer
+                  protein={results.protein}
+                  compound={results.compound}
+                />
+              </div>
             </>
           )}
+
         </div>
       )}
+
 
     </div>
   );

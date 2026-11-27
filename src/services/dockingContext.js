@@ -8,6 +8,16 @@
 import { PROTEINS, COMPOUNDS } from "../data/proteins";
 import { getActiveDocking } from "./activeDocking";
 import compounds from "../data/compounds";
+import { NETWORK_GENES } from "../data/networkGenes";
+import { fetchStringNetwork } from "./networkService";
+import { analyseNetwork } from "../utils/networkAnalysis";
+
+
+import {
+  goPathways,
+  keggPathways,
+  additionalPathways
+} from "../data/pathwayData";
 
 // ---------------------------------------------------------------------------
 // EDIT THIS: add the real details of your docking protocol here.
@@ -86,7 +96,8 @@ function buildScores(summary) {
   const notDocked = [];
   for (const protein of PROTEINS) {
     for (const compound of COMPOUNDS) {
-      if (!summary[protein.id]?.[compound.id]) {
+      const entry = summary[protein.id]?.[compound.id];
+      if (!entry || typeof entry.score !== "number") {
         notDocked.push(`${compound.name} with ${protein.name}`);
       }
     }
@@ -191,6 +202,11 @@ function buildMultiTarget(summary, compoundId) {
 // What the user is looking at RIGHT NOW on the Docking page, with rankings,
 // so questions like "is this docking efficient?" can be answered about that pair.
 function buildSelection(summary, interactionSummary, active) {
+    if (!summary) {
+    return {
+      status: "Docking summary data is unavailable."
+    };
+  }
   if (!active) {
     return {
       status:
@@ -220,7 +236,7 @@ function buildSelection(summary, interactionSummary, active) {
     }
   }
   const sorted = [...all].sort((a, b) => a.score - b.score);
-  const rankOf = (list) => list.findIndex((x) => x.score >= score) + 1;
+  const rankOf = (list) =>list.filter((x) => x.score < score).length + 1;
 
   const sameProtein = sorted.filter((x) => x.protein === protein.name);
   const sameCompound = sorted.filter((x) => x.compound === compound.name);
@@ -256,6 +272,9 @@ async function loadRaw() {
     loadJson("/structures/interaction_summary.json"),
   ]);
   rawData = { summary, interactionSummary };
+  if (!summary && !interactionSummary) {
+    rawData = null;
+  }
   return rawData;
 }
 
@@ -268,7 +287,7 @@ export async function getDockingContext() {
     Object.entries(DOCKING_PROTOCOL).map(([k, v]) => [k, v || "not provided"])
   );
 
-  cached = {
+  const result = {
     docking_protocol: protocol,
     compounds_admet: Object.fromEntries(COMPOUNDS.map((c) => [c.name, buildAdmet(c.id)])),
     ...(summary ? buildScores(summary) : { docking_scores_kcal_per_mol: "unavailable" }),
@@ -285,7 +304,101 @@ export async function getDockingContext() {
       "docking protocol are provided. Anything marked 'not provided' or missing must be " +
       "reported as unavailable, never guessed.",
   };
-  return cached;
+  if (summary || interactionSummary) {
+    cached = result;
+  }
+
+  return result;
+}
+
+async function getNetworkAIContext(targetGene = null) {
+  try {
+        const targetGeneMap = {
+      TNFA: "TNF",
+      IKKB: "IKBKB",
+      MD2: "LY96"
+    };
+
+    targetGene = targetGeneMap[targetGene] || targetGene;
+    const genes = NETWORK_GENES.map(g => g.gene);
+
+    const edges = await fetchStringNetwork(genes, 0.7);
+
+    const analysis = analyseNetwork(genes, edges);
+
+    const targetInfo = targetGene
+      ? NETWORK_GENES.find(g => g.gene === targetGene)
+      : null;
+
+    let targetDetails = null;
+
+    if (targetInfo) {
+      const neighbours = [
+        ...(analysis.adj.get(targetGene) || [])
+      ].map(gene => {
+        const edge = edges.find(
+          e =>
+            (e.a === targetGene && e.b === gene) ||
+            (e.b === targetGene && e.a === gene)
+        );
+
+        return {
+          gene,
+          confidence_score: edge?.score ?? null
+        };
+      }).sort(
+        (a, b) =>
+          (b.confidence_score || 0) -
+          (a.confidence_score || 0)
+      );
+
+      targetDetails = {
+        gene: targetGene,
+        protein_name: targetInfo.name,
+        category: targetInfo.category,
+        degree: analysis.degree.get(targetGene) ?? null,
+        mcc: analysis.mcc.get(targetGene) ?? null,
+        interacting_neighbours: neighbours
+      };
+    }
+
+    return {
+      status: "available",
+      source: "STRING protein association network",
+      organism: "Homo sapiens",
+      confidence_threshold: 0.7,
+
+      network_statistics: analysis.stats,
+
+      selected_target_gene: targetGene,
+
+      target_in_network: targetGene
+        ? Boolean(targetInfo)
+        : null,
+
+      target_details: targetDetails,
+
+      top_hub_genes: analysis.ranking
+        .slice(0, 8)
+        .map(gene => ({
+          gene,
+          degree: analysis.degree.get(gene),
+          mcc: analysis.mcc.get(gene)
+        })),
+
+      data_note:
+        "STRING protein association network at confidence score 0.7. " +
+        "Associations do not necessarily indicate direct physical binding."
+    };
+
+  } catch (error) {
+    console.error("AI network context error:", error);
+
+    return {
+      status: "unavailable",
+      message: "Could not retrieve STRING network context."
+    };
+  }
 }
 
 // Everything the AI needs for one question: all docking results, plus the pair
@@ -293,11 +406,113 @@ export async function getDockingContext() {
 // AI Interpretation tab.
 export async function getAskContext(section, extra = {}) {
   const docking = await getDockingContext();
+
   const { summary, interactionSummary } = await loadRaw();
+
+  // Retrieve the latest model prediction
+  let savedPrediction = null;
+
+  try {
+    savedPrediction = JSON.parse(
+      sessionStorage.getItem("latestModelPrediction") || "null"
+    );
+  } catch {
+    savedPrediction = null;
+  }
+
+  const protein = savedPrediction?.protein_context || {};
+  const compound = savedPrediction?.compound_context || {};
+
+  // Get STRING analysis for the predicted protein
+  const networkContext = await getNetworkAIContext(
+    protein.gene || null
+  );
+
+  // Standardized model prediction context
+  const modelPrediction = savedPrediction
+    ? {
+        status: "available",
+
+        predicted_pActivity:
+          savedPrediction.predicted_pActivity,
+
+        prediction_type:
+          savedPrediction.prediction_type,
+
+        model_used:
+          savedPrediction.model_used,
+
+        compound: {
+          name: compound.name,
+          formula: compound.formula,
+          molecular_weight: compound.molecularWeight,
+          smiles: compound.smiles
+        },
+
+        protein: {
+          name: protein.name,
+          gene: protein.gene,
+          accession: protein.accession,
+          sequence_length: protein.sequenceLength,
+          organism: protein.organism,
+          identified: protein.isIdentified,
+          network_member: protein.networkMember,
+          classification: protein.classification,
+          biological_role: protein.biologicalRole
+        },
+
+        predicted_at: savedPrediction.predictedAt
+      }
+    : {
+        status: "No model prediction has been recorded."
+      };
+
+  const pathwayContext = {
+    source: "Published reference study",
+
+    go_biological_processes: goPathways,
+
+    kegg_pathways: keggPathways,
+
+    additional_pathways: additionalPathways,
+
+    methodology: {
+      organism: "Homo sapiens",
+      database: "STRING version 12.0",
+      confidence_score: 0.7,
+      background: "Whole genome",
+      significance: "FDR < 0.05"
+    },
+
+    interpretation_note:
+      "These are published reference-study enrichment findings. " +
+      "They are not newly calculated enrichment results for the selected compound.",
+
+    limitation:
+      "The pathway dataset does not contain individual gene-to-pathway membership mappings. " +
+      "Do not assume that a particular protein belongs to a pathway without supporting gene-level evidence."
+  };
+
   return {
     section,
     ...extra,
-    current_docking_selection: buildSelection(summary, interactionSummary, getActiveDocking()),
+
+    // Existing docking information
+    current_docking_selection: buildSelection(
+      summary,
+      interactionSummary,
+      getActiveDocking()
+    ),
+
     docking_results: docking,
+
+    // Latest model prediction
+    model_prediction: modelPrediction,
+
+    // STRING network analysis
+    network_analysis: networkContext,
+
+    // Project pathway information
+    pathway_context: pathwayContext
   };
 }
