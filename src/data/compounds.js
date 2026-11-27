@@ -331,7 +331,104 @@ inchiKey: "LUKBXSAWLPMMSZ-OWOJBTEDSA-N",
       brenkDetails: ["stilbene"],
       syntheticAccessibility: 2.02
     }
+  },
+
+  {
+    id: "egcg",
+    name: "Epigallocatechin Gallate (EGCG)",
+    formula: "C22H18O11",
+    molecularWeight: 458.4,
+    pubchemCID: 65064,
+    iupacName: "[(2R,3R)-5,7-dihydroxy-2-(3,4,5-trihydroxyphenyl)-3,4-dihydro-2H-chromen-3-yl] 3,4,5-trihydroxybenzoate",
+    smiles: "C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C(=C3)O)O)O)OC(=O)C4=CC(=C(C(=C4)O)O)O",
+    inchiKey: "WMBWREPUVVBILR-WIYYLYMNSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "icariin",
+    name: "Icariin",
+    formula: "C33H40O15",
+    molecularWeight: 676.7,
+    pubchemCID: 5318997,
+    iupacName: "5-hydroxy-2-(4-methoxyphenyl)-8-(3-methylbut-2-enyl)-7-[(2S,3R,4S,5S,6R)-3,4,5-trihydroxy-6-(hydroxymethyl)oxan-2-yl]oxy-3-[(2S,3R,4S,5R,6S)-3,4,5-trihydroxy-6-methyloxan-2-yl]oxychromen-4-one",
+    smiles: "C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)OC2=C(OC3=C(C2=O)C(=CC(=C3CC=C(C)C)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O)O)C5=CC=C(C=C5)OC)O)O)O",
+    inchiKey: "TZJALUIVHRYQQB-XLRXWWTNSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "naringin",
+    name: "Naringin",
+    formula: "C27H32O14",
+    molecularWeight: 580.5,
+    pubchemCID: 442428,
+    iupacName: "(2S)-7-[(2S,3R,4S,5S,6R)-4,5-dihydroxy-6-(hydroxymethyl)-3-[(2S,3R,4R,5R,6S)-3,4,5-trihydroxy-6-methyloxan-2-yl]oxyoxan-2-yl]oxy-5-hydroxy-2-(4-hydroxyphenyl)-2,3-dihydrochromen-4-one",
+    smiles: "C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=CC(=C4C(=O)C[C@H](OC4=C3)C5=CC=C(C=C5)O)O)CO)O)O)O)O)O",
+    inchiKey: "DFPMSGMNTNDNHN-ZPHOTFPESA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "kaempferol",
+    name: "Kaempferol",
+    formula: "C15H10O6",
+    molecularWeight: 286.24,
+    pubchemCID: 5280863,
+    iupacName: "3,5,7-trihydroxy-2-(4-hydroxyphenyl)chromen-4-one",
+    smiles: "C1=CC(=CC=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O",
+    inchiKey: "IYRMWMYZSQPJKC-UHFFFAOYSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "luteolin",
+    name: "Luteolin",
+    formula: "C15H10O6",
+    molecularWeight: 286.24,
+    pubchemCID: 5280445,
+    iupacName: "2-(3,4-dihydroxyphenyl)-5,7-dihydroxychromen-4-one",
+    smiles: "C1=CC(=C(C=C1C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O)O",
+    inchiKey: "IQPNAANSBPBGFQ-UHFFFAOYSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "apigenin",
+    name: "Apigenin",
+    formula: "C15H10O5",
+    molecularWeight: 270.24,
+    pubchemCID: 5280443,
+    iupacName: "5,7-dihydroxy-2-(4-hydroxyphenyl)chromen-4-one",
+    smiles: "C1=CC(=CC=C1C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O",
+    inchiKey: "KZNIFHPLKGYRTM-UHFFFAOYSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "berberine",
+    name: "Berberine",
+    formula: "C20H18NO4+",
+    molecularWeight: 336.4,
+    pubchemCID: 2353,
+    iupacName: "16,17-dimethoxy-5,7-dioxa-13-azoniapentacyclo[11.8.0.0²,¹⁰.0⁴,⁸.0¹⁵,²⁰]henicosa-1(13),2,4(8),9,14,16,18,20-octaene",
+    smiles: "COC1=C(C2=C[N+]3=C(C=C2C=C1)C4=CC5=C(C=C4CC3)OCO5)OC",
+    inchiKey: "YBHILYKTIRIUTE-UHFFFAOYSA-N",
+    analysisStatus: "metadata-only"
+  },
+
+  {
+    id: "genistein",
+    name: "Genistein",
+    formula: "C15H10O5",
+    molecularWeight: 270.24,
+    pubchemCID: 5280961,
+    iupacName: "5,7-dihydroxy-3-(4-hydroxyphenyl)chromen-4-one",
+    smiles: "C1=CC(=CC=C1C2=COC3=CC(=CC(=C3C2=O)O)O)O",
+    inchiKey: "TZBJGXHYKVUXJN-UHFFFAOYSA-N",
+    analysisStatus: "metadata-only"
   }
+
 ];
 
 export default compounds;

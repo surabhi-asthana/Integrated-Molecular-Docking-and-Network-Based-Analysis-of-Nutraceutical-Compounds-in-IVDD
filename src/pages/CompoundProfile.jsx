@@ -9,12 +9,29 @@ import baicaleinImg from "../assets/structures/baicalein.png";
 import quercetinImg from "../assets/structures/quercetin.png";
 import curcuminImg from "../assets/structures/curcumin.png";
 import resveratrolImg from "../assets/structures/resveratrol.png";
+import egcgImg from "../assets/structures/egcg.png";
+import icariinImg from "../assets/structures/icariin.png";
+import naringinImg from "../assets/structures/naringin.png";
+import kaempferolImg from "../assets/structures/kaempferol.png";
+import luteolinImg from "../assets/structures/luteolin.png";
+import apigeninImg from "../assets/structures/apigenin.png";
+import berberineImg from "../assets/structures/berberine.png";
+import genisteinImg from "../assets/structures/genistein.png";
+
 const structureImages = {
   melatonin: melatoninImg,
   baicalein: baicaleinImg,
   quercetin: quercetinImg,
   curcumin: curcuminImg,
   resveratrol: resveratrolImg,
+  egcg: egcgImg,
+icariin: icariinImg,
+naringin: naringinImg,
+kaempferol: kaempferolImg,
+luteolin: luteolinImg,
+apigenin: apigeninImg,
+berberine: berberineImg,
+genistein: genisteinImg,
 };
 const sections = [
   "Compound Overview",
@@ -140,6 +157,19 @@ export default function CompoundProfile() {
     );
   }
 
+  // Only the original five nutraceuticals have complete detailed analysis data.
+  const mainCompounds = [
+    "curcumin",
+    "quercetin",
+    "baicalein",
+    "melatonin",
+    "resveratrol",
+  ];
+  const hasDetailedProfile = mainCompounds.includes(compound.id);
+  const currentSection = hasDetailedProfile
+    ? activeSection
+    : "Compound Overview";
+
   return (
     <div className="compound-profile">
       <Link to="/compounds" className="back-link">
@@ -159,20 +189,22 @@ export default function CompoundProfile() {
         </div>
       </div>
 
-      <div className="compound-tabs">
-        {sections.map((section) => (
-          <button
-            key={section}
-            className={activeSection === section ? "active" : ""}
-            onClick={() => setActiveSection(section)}
-          >
-            {section}
-          </button>
-        ))}
-      </div>
+      {hasDetailedProfile && (
+        <div className="compound-tabs">
+          {sections.map((section) => (
+            <button
+              key={section}
+              className={currentSection === section ? "active" : ""}
+              onClick={() => setActiveSection(section)}
+            >
+              {section}
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className="profile-section">
-        {activeSection === "Compound Overview" && (
+        {currentSection === "Compound Overview" && (
   <div className="compound-overview">
 
     <h2>Compound Overview</h2>
@@ -188,10 +220,16 @@ export default function CompoundProfile() {
       <div className="overview-structure-card">
         <h3>2D Molecular Structure</h3>
 
-        <img
-          src={structureImages[compound.id]}
-          alt={`${compound.name} molecular structure`}
-        />
+        {structureImages[compound.id] ? (
+          <img
+            src={structureImages[compound.id]}
+            alt={`${compound.name} molecular structure`}
+          />
+        ) : (
+          <p className="section-description">
+            Molecular structure image is not available yet.
+          </p>
+        )}
 
         <p>{compound.name}</p>
       </div>
@@ -244,7 +282,7 @@ export default function CompoundProfile() {
 
   </div>
 )}
-        {activeSection === "Physicochemical Properties" && (
+        {currentSection === "Physicochemical Properties" && (
   <div>
     <h2>Physicochemical Properties</h2>
     <p className="section-description">
@@ -274,7 +312,7 @@ export default function CompoundProfile() {
   </div>
 )}
 
-      {activeSection === "Ligand Characteristics" && (
+      {currentSection === "Ligand Characteristics" && (
   <div>
     <h2>Ligand Characteristics</h2>
 
@@ -361,7 +399,7 @@ export default function CompoundProfile() {
   </div>
 )}
 
-        {activeSection === "ADMET Analysis" && (
+        {currentSection === "ADMET Analysis" && (
   <div>
     <h2>ADMET Analysis</h2>
 
@@ -466,7 +504,7 @@ export default function CompoundProfile() {
   </div>
 )}
 
-       {activeSection === "Drug-likeness" && (
+       {currentSection === "Drug-likeness" && (
   <div>
     <h2>Drug-likeness</h2>
 
@@ -514,7 +552,7 @@ export default function CompoundProfile() {
     </div>
   </div>
 )}
-        {activeSection === "Medicinal Chemistry" && (
+        {currentSection === "Medicinal Chemistry" && (
   <div>
     <h2>Medicinal Chemistry</h2>
 
