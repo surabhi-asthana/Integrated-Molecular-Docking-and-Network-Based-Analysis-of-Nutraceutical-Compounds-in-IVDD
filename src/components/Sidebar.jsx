@@ -22,13 +22,18 @@ const menuItems = [
   { name: "Model Prediction", path: "/model-prediction", icon: Gauge },
   { name: "AI Interpretation", path: "/interpretation", icon: BrainCircuit },
 ];
-export default function Sidebar() {
+export default function Sidebar({ onToggle }) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-icon">
+        <button
+          className="brand-icon"
+          onClick={onToggle}
+          title="Toggle menu"
+          aria-label="Toggle sidebar"
+        >
           <Microscope size={24} />
-        </div>
+        </button>
         <div>
           <h2>DiscNet</h2>
           <p>Research Platform</p>
@@ -43,6 +48,7 @@ export default function Sidebar() {
             key={name}
             to={path}
             end
+            title={name}
             className={({ isActive }) =>
               isActive ? "nav-item active" : "nav-item"
             }

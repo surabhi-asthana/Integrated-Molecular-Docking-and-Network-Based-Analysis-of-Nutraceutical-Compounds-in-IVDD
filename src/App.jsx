@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import Compounds from "./pages/Compounds";
 import Docking from "./pages/Docking";
@@ -26,13 +27,14 @@ function Placeholder({ title }) {
 // Layout used only after login
 function DashboardLayout() {
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="app-layout">
-      <Sidebar />
+    <div className={`app-layout ${collapsed ? "sidebar-collapsed" : ""}`}>
+      <Sidebar onToggle={() => setCollapsed((c) => !c)}/>
 
       <main className="main-content">
-        <Header />
+        <Header/>
 
         <div className="page-content">
           <Outlet />

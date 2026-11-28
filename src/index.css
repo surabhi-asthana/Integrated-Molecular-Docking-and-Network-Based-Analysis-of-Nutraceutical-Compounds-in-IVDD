@@ -371,6 +371,102 @@ button {
   background: #E9D9C5;
 }
 
+/* ---------- Dashboard: left column + Quick Access on the right ---------- */
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
+}
+
+.quick-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* tiles stack vertically and share the full height equally */
+.quick-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.quick-tile {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 18px;
+  background: #F3E9DA;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.quick-tile:hover {
+  background: #EFE0CB;
+  border-color: #DFD0BD;
+  transform: translateX(4px);
+  box-shadow: 0 6px 14px rgba(141, 114, 84, 0.15);
+}
+
+.quick-tile-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #E9D9C5;
+  color: #8D7254;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.quick-tile:hover .quick-tile-icon {
+  background: #AD9273;
+  color: #fff;
+}
+
+.quick-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-tile-text strong {
+  font-size: 13px;
+  color: #4a3b2c;
+}
+
+.quick-tile-text small {
+  font-size: 11px;
+  color: #897969;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 450px) {
+  .stats-row { grid-template-columns: 1fr; }
+}
+
 .footer-note {
   margin-top: 28px;
   display: flex;
@@ -826,4 +922,46 @@ button {
 .selection-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ---------- Collapsible sidebar ---------- */
+.sidebar {
+  transition: width 0.25s ease, padding 0.25s ease;
+  overflow: hidden;
+}
+
+.sidebar-collapsed .sidebar {
+  width: 75px;
+  padding: 28px 10px;
+}
+
+.sidebar-collapsed .brand {
+  padding: 0 5px 30px;
+  justify-content: center;
+}
+
+.sidebar-collapsed .brand > div:not(.brand-icon),
+.sidebar-collapsed .menu-label,
+.sidebar-collapsed .nav-item span,
+.sidebar-collapsed .sidebar-note {
+  display: none;
+}
+
+.sidebar-collapsed .nav-item {
+  justify-content: center;
+}
+
+/* Hamburger button in the header */
+.brand-icon {
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.brand-icon:hover {
+  background: #C9AE8C;
+  transform: scale(1.05);
 }
